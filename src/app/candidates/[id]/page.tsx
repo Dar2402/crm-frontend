@@ -3,54 +3,46 @@
 import {useEffect, useState} from "react"
 import {useParams, useRouter} from "next/navigation"
 import PageContainer from "@/components/layout/PageContainer"
-
-type Candidate = {
-    id: number
-    full_name: string
-    age: number
-    nationality: string
-    applied_for: string
-    price_sar: number
-    languages?: string
-
-    photos?: { id: number; image: string }[]
-
-    experiences?: {
-        job_title: string
-        country: string
-        city?: string
-        period_years: number
-    }[]
-
-    skills?: { skill_name: string }[]
-
-    passport?: {
-        passport_type: string
-        place_of_issue: string
-        passport_in_office: boolean
-    }
-
-    medical?: {
-        is_medically_fit: boolean
-        remarks?: string
-    }
-}
+import {useCandidatesStore} from "@/store/candidates.store"
+import {CandidateDetail} from "@/features/candidates/api"
+import {createBooking} from "@/features/bookings/api"
+import {useAuthStore} from "@/store/auth.store"
 
 export default function CandidateDetailPage() {
+    const token = useAuthStore((s) => s.accessToken)
+    const [bookingLoading, setBookingLoading] = useState(false)
+    const [bookingError, setBookingError] = useState("")
     const params = useParams()
     const router = useRouter()
-    const id = params.id
+    const id = Number(params.id)
 
-    const [data, setData] = useState<Candidate | null>(null)
+    const loadCandidateById = useCandidatesStore((s) => s.loadCandidateById)
+
+    const [data, setData] = useState<CandidateDetail | null>(null)
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/candidates/${id}/`)
-            .then((res) => res.json())
-            .then((res) => setData(res))
-            .catch(console.error)
+        loadCandidateById(id).then(setData)
     }, [id])
 
-    if (!data) return <div className="p-10">Loading...</div>
+    const handleBooking = async () => {
+        if (!token) {
+            router.push("/login")
+            return
+        }
+
+        try {
+            setBookingLoading(true)
+            setBookingError("")
+            const res = await createBooking(data.id)
+            router.push("/bookings")
+        } catch (e: any) {
+            setBookingError(e?.response?.data?.detail || "Booking failed")
+        } finally {
+            setBookingLoading(false)
+        }
+    }
+
+    if (!data) return <PageContainer>Loading...</PageContainer>
 
     return (
         <PageContainer>
@@ -92,7 +84,6 @@ export default function CandidateDetailPage() {
 
             {/* Info Sections */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-
                 {/* Experience */}
                 <div>
                     <h2 className="font-semibold mb-3">Experience</h2>
@@ -167,10 +158,16 @@ export default function CandidateDetailPage() {
             {/* CTA */}
             <div className="mt-10">
                 <button
-                    className="w-full md:w-auto px-8 py-3 bg-black text-white rounded-lg hover:opacity-90 transition"
+                    onClick={handleBooking}
+                    disabled={bookingLoading}
+                    className="w-full md:w-auto px-8 py-3 bg-black text-white rounded-lg hover:opacity-90 transition disabled:opacity-50"
                 >
-                    Book Candidate
+                    {bookingLoading ? "Booking..." : "Book Candidate"}
                 </button>
+
+                {bookingError && (
+                    <p className="text-red-500 mt-3 text-sm">{bookingError}</p>
+                )}
             </div>
         </PageContainer>
     )

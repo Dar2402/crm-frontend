@@ -1,20 +1,15 @@
 "use client"
 
-import {useEffect, useState} from "react"
+import {useEffect} from "react"
 import PageContainer from "@/components/layout/PageContainer"
-import {CandidateListItem, fetchCandidates} from "@/features/candidates/api"
 import CandidateCard from "@/components/candidates/CandidateCard"
+import {useCandidatesStore} from "@/store/candidates.store"
 
 export default function Home() {
-    const [data, setData] = useState<CandidateListItem[]>([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState("")
+    const {list, loading, error, loadCandidates} = useCandidatesStore()
 
     useEffect(() => {
-        fetchCandidates()
-            .then(setData)
-            .catch(() => setError("Failed to load candidates"))
-            .finally(() => setLoading(false))
+        loadCandidates()
     }, [])
 
     if (loading) return <PageContainer>Loading...</PageContainer>
@@ -25,7 +20,7 @@ export default function Home() {
             <h1 className="text-3xl font-bold mb-8">Available Candidates</h1>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {data.map((c) => (
+                {list.map((c) => (
                     <CandidateCard key={c.id} candidate={c}/>
                 ))}
             </div>
