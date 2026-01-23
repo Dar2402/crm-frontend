@@ -10,6 +10,7 @@ type CandidateState = {
 
     loadCandidates: () => Promise<void>
     loadCandidateById: (id: number) => Promise<CandidateDetail>
+    removeCandidateFromList: (id: number) => void
 }
 
 export const useCandidatesStore = create<CandidateState>((set, get) => ({
@@ -22,7 +23,7 @@ export const useCandidatesStore = create<CandidateState>((set, get) => ({
     loadCandidates: async () => {
         const existing = get().list
         if (existing.length) return
-        
+
         try {
             set({loading: true, error: null})
             const data = await fetchCandidates()
@@ -50,3 +51,4 @@ export const useCandidatesStore = create<CandidateState>((set, get) => ({
         }
     },
 }))
+

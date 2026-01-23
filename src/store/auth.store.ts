@@ -1,4 +1,5 @@
-import { create } from "zustand"
+import {create} from "zustand"
+import {persist} from "zustand/middleware"
 
 type User = {
     id: number
@@ -14,17 +15,22 @@ type AuthState = {
     logout: () => void
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-    user: null,
-    accessToken: null,
+export const useAuthStore = create<AuthState>()(
+    persist(
+        (set) => ({
+            user: null,
+            accessToken: null,
 
-    setAuth: (user, token) => {
-        localStorage.setItem("access_token", token)
-        set({ user, accessToken: token })
-    },
+            setAuth: (user, token) => {
+                set({user, accessToken: token})
+            },
 
-    logout: () => {
-        localStorage.removeItem("access_token")
-        set({ user: null, accessToken: null })
-    },
-}))
+            logout: () => {
+                set({user: null, accessToken: null})
+            },
+        }),
+        {
+            name: "auth-storage",
+        }
+    )
+)
