@@ -44,9 +44,11 @@ export default function CandidateDetailPage() {
         }
     }
 
-    const isAvailable = data.status === "available"
+    if (!data) {
+        return <PageContainer>Loading...</PageContainer>
+    }
 
-    if (!data) return <PageContainer>Loading...</PageContainer>
+    const isAvailable = data.status === "available"
 
     return (
         <PageContainer>
