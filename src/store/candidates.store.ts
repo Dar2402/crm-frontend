@@ -20,19 +20,30 @@ export const useCandidatesStore = create<CandidateState>((set, get) => ({
     loading: false,
     error: null,
 
-    loadCandidates: async () => {
+    loadCandidates: async (force = false) => {
         const existing = get().list
-        if (existing.length) return
+        if (existing.length && !force) return
 
         try {
             set({loading: true, error: null})
             const data = await fetchCandidates()
-            set({list: data})
+
+            const availableOnly = data.filter(
+                (c) => c.status === "available"
+            )
+
+            set({list: availableOnly})
         } catch (e) {
             set({error: "Failed to load candidates"})
         } finally {
             set({loading: false})
         }
+    },
+
+    removeCandidateFromList: (id) => {
+        set((state) => ({
+            list: state.list.filter((c) => c.id !== id),
+        }))
     },
 
     loadCandidateById: async (id: number) => {

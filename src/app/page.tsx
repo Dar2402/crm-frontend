@@ -9,7 +9,12 @@ export default function Home() {
     const {list, loading, error, loadCandidates} = useCandidatesStore()
 
     useEffect(() => {
-        loadCandidates()
+        loadCandidates(true)
+
+        const onFocus = () => loadCandidates(true)
+        window.addEventListener("focus", onFocus)
+
+        return () => window.removeEventListener("focus", onFocus)
     }, [])
 
     if (loading) return <PageContainer>Loading...</PageContainer>

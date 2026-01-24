@@ -29,7 +29,16 @@ export default function BookingTimelinePage() {
             .finally(() => setLoading(false))
     }, [id])
 
-    if (loading) return <div className="p-10">Loading...</div>
+    if (loading) {
+        return (
+            <AuthGuard>
+                <PageContainer>
+                    <p className="text-gray-500">Loading booking timeline...</p>
+                </PageContainer>
+            </AuthGuard>
+        )
+    }
+
 
     return (
         <AuthGuard>

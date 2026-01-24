@@ -17,7 +17,7 @@ export default function AuthGuard({children}: { children: React.ReactNode }) {
         if (mounted && !token) router.push("/login")
     }, [mounted, token])
 
-    if (!mounted || !token) return null
+    if (!mounted) return <div className="p-10">Checking auth...</div>
 
     return <>{children}</>
 }

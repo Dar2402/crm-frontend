@@ -24,7 +24,7 @@ export default function VerifyOTPPage() {
             setError("")
             const data = await verifyOTP(phone, code)
 
-            setAuth(data.user, data.access)
+            setAuth(data.user, data.access, data.refresh)
             router.push("/")
         } catch (e: any) {
             setError(e?.response?.data?.detail || "Invalid OTP")

@@ -6,6 +6,7 @@ export type CandidateListItem = {
     applied_for: string
     price_sar: number
     photo?: string | null
+    status?: string
 }
 
 export type CandidateDetail = {
@@ -34,6 +35,7 @@ export type CandidateDetail = {
         is_medically_fit: boolean
         remarks?: string
     }
+    status: "available" | "booked" | "deployed"
 }
 
 export const fetchCandidates = async (): Promise<CandidateListItem[]> => {

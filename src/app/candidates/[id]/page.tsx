@@ -7,6 +7,7 @@ import {useCandidatesStore} from "@/store/candidates.store"
 import {CandidateDetail} from "@/features/candidates/api"
 import {createBooking} from "@/features/bookings/api"
 import {useAuthStore} from "@/store/auth.store"
+import {mapApiError} from "@/lib/error";
 
 export default function CandidateDetailPage() {
     const token = useAuthStore((s) => s.accessToken)
@@ -15,6 +16,7 @@ export default function CandidateDetailPage() {
     const params = useParams()
     const router = useRouter()
     const id = Number(params.id)
+    const removeCandidate = useCandidatesStore((s) => s.removeCandidateFromList)
 
     const loadCandidateById = useCandidatesStore((s) => s.loadCandidateById)
 
@@ -33,14 +35,16 @@ export default function CandidateDetailPage() {
         try {
             setBookingLoading(true)
             setBookingError("")
-            const res = await createBooking(data.id)
+            await createBooking(data.id)
             router.push("/bookings")
         } catch (e: any) {
-            setBookingError(e?.response?.data?.detail || "Booking failed")
+            setBookingError(mapApiError(e))
         } finally {
             setBookingLoading(false)
         }
     }
+
+    const isAvailable = data.status === "available"
 
     if (!data) return <PageContainer>Loading...</PageContainer>
 
@@ -159,16 +163,28 @@ export default function CandidateDetailPage() {
             <div className="mt-10">
                 <button
                     onClick={handleBooking}
-                    disabled={bookingLoading}
-                    className="w-full md:w-auto px-8 py-3 bg-black text-white rounded-lg hover:opacity-90 transition disabled:opacity-50"
+                    disabled={bookingLoading || !isAvailable}
+                    className="w-full md:w-auto px-8 py-3 bg-black text-white rounded-lg
+                   hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    {bookingLoading ? "Booking..." : "Book Candidate"}
+                    {!isAvailable
+                        ? "Not Available"
+                        : bookingLoading
+                            ? "Booking..."
+                            : "Book Candidate"}
                 </button>
+
+                {!isAvailable && (
+                    <p className="text-sm text-gray-500 mt-2">
+                        This candidate is no longer available.
+                    </p>
+                )}
 
                 {bookingError && (
                     <p className="text-red-500 mt-3 text-sm">{bookingError}</p>
                 )}
             </div>
+
         </PageContainer>
     )
 }
