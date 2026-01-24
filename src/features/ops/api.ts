@@ -39,3 +39,11 @@ export const fetchFunnelAnalytics = async () => {
     const res = await opsApi.get("/api/ops/analytics/funnel/")
     return res.data
 }
+
+
+export const fetchApplicationStages = async () => {
+    const res = await opsApi.get("/api/ops/stages/")
+    return res.data
+}
+
+

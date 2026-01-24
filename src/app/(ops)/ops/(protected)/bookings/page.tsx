@@ -37,6 +37,7 @@ export default function OpsBookingsPage() {
                             </p>
                         </div>
 
+
                         <Link
                             href={`/ops/bookings/${b.id}`}
                             className="underline text-sm"

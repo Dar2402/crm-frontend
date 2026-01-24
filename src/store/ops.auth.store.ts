@@ -12,6 +12,7 @@ type OpsAuthState = {
     user: OpsUser | null
     accessToken: string | null
     refreshToken: string | null
+    hydrated: boolean
     setAuth: (user: OpsUser, access: string, refresh: string) => void
     logout: () => void
 }
@@ -22,15 +23,22 @@ export const useOpsAuthStore = create<OpsAuthState>()(
             user: null,
             accessToken: null,
             refreshToken: null,
+            hydrated: false,
 
             setAuth: (user, access, refresh) => {
                 set({user, accessToken: access, refreshToken: refresh})
             },
 
             logout: () => {
-                set({user: null, accessToken: null, refreshToken: null})
+                set({
+                    user: null,
+                    accessToken: null,
+                    refreshToken: null,
+                })
             },
         }),
-        {name: "ops-auth-storage"}
+        {
+            name: "ops-auth-storage",
+        }
     )
 )

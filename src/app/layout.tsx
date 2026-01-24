@@ -1,6 +1,4 @@
 import "./globals.css"
-import Navbar from "@/components/layout/Navbar"
-import Footer from "@/components/layout/Footer"
 
 export default function RootLayout({
                                        children,
@@ -9,14 +7,8 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en">
-        <body className="min-h-screen flex flex-col bg-gray-50">
-        <Navbar/>
-
-        <main className="flex-1">
-            {children}
-        </main>
-
-        <Footer/>
+        <body className="min-h-screen bg-gray-50">
+        {children}
         </body>
         </html>
     )

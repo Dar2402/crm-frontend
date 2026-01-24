@@ -25,7 +25,7 @@ export default function CandidateCard({
                 </p>
 
                 <Link
-                    href={`/candidates/${candidate.id}`}
+                    href={`/frontend/src/app/(client)/candidates/${candidate.id}`}
                     className="block text-center mt-4 w-full border border-black py-2 rounded-lg hover:bg-black hover:text-white transition"
                 >
                     View Details
